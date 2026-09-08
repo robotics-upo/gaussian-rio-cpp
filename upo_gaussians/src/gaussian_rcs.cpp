@@ -1,22 +1,43 @@
 #include <upo_gaussians/gaussian_model.hpp>
 #include <upo_gaussians/sph.hpp>
+#include <upo_gaussians/penc.hpp>
+
+//#define WANT_POS
+#define WANT_INC
+
+#define WANT_PENC
+#define WANT_SPH
+
+#define WANT_MAP_INCIDENCE
+
+//#define WANT_RANDOM_POS
+//#define WANT_RANDOM_INC
+
+#define WANT_ACTIVATION
 
 namespace upo_gaussians {
 
 namespace {
 
+#if defined(WANT_POS) && defined(WANT_PENC)
+// XX: Position gradient
+#endif
+
+#if defined(WANT_INC) && defined(WANT_SPH) && defined(WANT_MAP_INCIDENCE)
+
 void matlab_rcsSphGradient(
-	const double in1[3], const double in2[3], const double in3[16],
-	const double in4[3], const double in5[4], double vnorm,
-	double fun[6])
+	const double in1[3], const double in2[16],
+	const double in3[4], const double in4[4],
+	double vnorm, double fun[6]
+)
 {
 	double b_fun_tmp;
-	double b_t135_tmp;
 	double c_fun_tmp;
 	double d_fun_tmp;
 	double e_fun_tmp;
 	double f_fun_tmp;
 	double fun_tmp;
+	double fun_tmp_tmp;
 	double g_fun_tmp;
 	double h_fun_tmp;
 	double i_fun_tmp;
@@ -27,347 +48,349 @@ void matlab_rcsSphGradient(
 	double n_fun_tmp;
 	double o_fun_tmp;
 	double p_fun_tmp;
-	double q_fun_tmp;
-	double r_fun_tmp;
 	double t10;
-	double t102;
-	double t103;
-	double t104;
-	double t107;
-	double t108;
-	double t110;
-	double t117;
-	double t118;
-	double t119;
-	double t120;
-	double t121;
-	double t123;
-	double t126;
-	double t126_tmp;
-	double t128;
-	double t128_tmp;
-	double t131;
-	double t131_tmp;
-	double t132;
-	double t132_tmp;
-	double t135;
-	double t135_tmp;
-	double t136;
-	double t136_tmp;
-	double t137;
-	double t137_tmp;
-	double t138;
-	double t139;
+	double t11;
+	double t12;
+	double t13;
 	double t14;
-	double t140;
-	double t140_tmp;
-	double t141;
-	double t141_tmp;
-	double t146;
-	double t148;
 	double t15;
 	double t16;
 	double t17;
 	double t18;
 	double t19;
+	double t20;
+	double t21;
+	double t22;
 	double t23;
 	double t24;
+	double t240;
+	double t244;
+	double t246;
+	double t249;
 	double t25;
-	double t26;
-	double t27;
-	double t28;
+	double t250;
+	double t253;
+	double t254;
+	double t262;
+	double t269;
+	double t270;
 	double t29;
 	double t30;
 	double t31;
-	double t45;
+	double t35;
+	double t36;
+	double t37;
+	double t38;
+	double t39;
+	double t40;
+	double t41;
+	double t42;
+	double t43;
+	double t44;
 	double t46;
 	double t47;
-	double t5;
-	double t6;
-	double t7;
+	double t48;
+	double t49;
+	double t51;
+	double t52;
 	double t8;
 	double t9;
-	t5 = in5[0] * in5[1] * 2.0;
-	t6 = in5[0] * in5[2] * 2.0;
-	t7 = in5[0] * in5[3] * 2.0;
-	t8 = in5[1] * in5[2] * 2.0;
-	t9 = in5[1] * in5[3] * 2.0;
-	t10 = in5[2] * in5[3] * 2.0;
-	t14 = 1.0 / vnorm;
-	t15 = t14 * t14;
-	t16 = std::pow(t14, 3.0);
-	t17 = in5[0] * in5[0] * 2.0;
-	t18 = in5[1] * in5[1] * 2.0;
-	t19 = in5[2] * in5[2] * 2.0;
-	t23 = in4[0] - in2[0];
-	t24 = in4[1] - in2[1];
-	t25 = in4[2] - in2[2];
-	t26 = t5 + t10;
-	t27 = t6 + t9;
-	t28 = t7 + t8;
-	t29 = t5 - t10;
-	t30 = t6 - t9;
-	t31 = t7 - t8;
-	t45 = (t17 + t18) - 1.0;
-	t46 = (t17 + t19) - 1.0;
-	t47 = (t18 + t19) - 1.0;
-	t102 = ((in1[0] + t24 * t26) + t25 * t30) - t23 * t47;
-	t103 = ((in1[1] + t25 * t28) + t23 * t29) - t24 * t46;
-	t104 = ((in1[2] + t23 * t27) - t24 * t31) - t25 * t45;
-	t107 = ((in4[1] * t27 + in4[0] * t31) - t24 * t27) - t23 * t31;
-	t108 = ((in4[0] * t28 - in4[2] * t29) + t25 * t29) - t23 * t28;
-	t118 = ((in4[2] * t27 + in4[0] * t45) - t25 * t27) - t23 * t45;
-	t119 = ((in4[0] * t26 + in4[1] * t47) - t23 * t26) - t24 * t47;
-	t120 = ((in4[1] * t28 + in4[2] * t46) - t24 * t28) - t25 * t46;
-	t121 = ((in4[1] * t29 + in4[0] * t46) - t24 * t29) - t23 * t46;
-	t123 = ((in4[0] * t30 + in4[2] * t47) - t23 * t30) - t25 * t47;
-	t110 = t104 * t104;
-	t7 = t15 * t26 * t102;
-	t8 = t7 * 2.0;
-	t126_tmp = t15 * t28 * t103;
-	t126 = t126_tmp * 2.0;
-	t17 = t15 * t29 * t103;
-	t18 = t17 * 2.0;
-	t128_tmp = t15 * t30 * t102;
-	t128 = t128_tmp * 2.0;
-	t19 = t15 * t46 * t103;
-	t23 = t19 * 2.0;
-	t131_tmp = t15 * t47 * t102;
-	t131 = t131_tmp * 2.0;
-	t5 = t15 * t103;
-	t132_tmp = t5 * t108;
-	t132 = t132_tmp * 2.0;
-	t10 = t15 * t102;
-	t135_tmp = ((in4[2] * t26 - in4[1] * t30) - t25 * t26) + t24 * t30;
-	b_t135_tmp = t10 * t135_tmp;
-	t135 = b_t135_tmp * 2.0;
-	t136_tmp = t10 * t119;
-	t136 = t136_tmp * 2.0;
-	t137_tmp = t5 * t120;
-	t137 = t137_tmp * 2.0;
-	t140_tmp = t5 * t121;
-	t140 = t140_tmp * 2.0;
-	t141_tmp = t10 * t123;
-	t141 = t141_tmp * 2.0;
-	t5 = t15 * (t102 * t102);
-	t10 = t15 * (t103 * t103);
-	t117 = t15 * t110 * 5.0;
-	t6 = t8 + t23;
-	t9 = t18 + t131;
-	t146 = t135 + t137;
-	t148 = t136 + t140;
-	t138 = t5 - t10;
-	t139 = t5 - t10 * 3.0;
-	fun_tmp = in3[5] * t15;
-	b_fun_tmp = in3[4] * t15;
-	c_fun_tmp = in3[7] * t15;
-	d_fun_tmp = in3[14] * t14;
-	e_fun_tmp = in3[15] * t14;
-	f_fun_tmp = in3[9] * t14;
-	g_fun_tmp = in3[10] * t16;
-	h_fun_tmp = in3[3] * t14;
-	i_fun_tmp = in3[2] * t14;
-	j_fun_tmp = in3[1] * t14;
-	k_fun_tmp = in3[6] * t15;
-	l_fun_tmp = in3[13] * t14;
-	m_fun_tmp = in3[11] * t14;
-	n_fun_tmp = d_fun_tmp * t104;
-	o_fun_tmp = f_fun_tmp * t103;
-	p_fun_tmp = e_fun_tmp * t102;
-	q_fun_tmp = t10 - t5 * 3.0;
-	t10 = in3[11] * t16;
-	r_fun_tmp = in3[13] * t16;
-	fun[0] = (((((((((((((((((((((((-in3[12] * (t14 * t27 * 3.0 -
-												t16 * t27 * t110 * 15.0) -
-									in3[8] * t9) +
-									i_fun_tmp * t27) +
-									j_fun_tmp * t29) -
-								h_fun_tmp * t47) +
-								b_fun_tmp * t29 * t102) +
-								fun_tmp * t27 * t103) +
-								c_fun_tmp * t27 * t102) +
-							k_fun_tmp * t27 * t104 * 6.0) +
-							fun_tmp * t29 * t104) -
-							b_fun_tmp * t47 * t103) -
-							c_fun_tmp * t47 * t104) +
-						m_fun_tmp * t29 * (t117 - 1.0)) +
-						d_fun_tmp * t27 * t138) -
-						l_fun_tmp * t47 * (t117 - 1.0)) -
-						e_fun_tmp * t47 * t139) -
-					n_fun_tmp * t9) -
-					p_fun_tmp * (t131 + t17 * 6.0)) -
-					o_fun_tmp * (t18 + t131_tmp * 6.0)) -
-					f_fun_tmp * t29 * q_fun_tmp) +
-				g_fun_tmp * t27 * t102 * t103) +
-				g_fun_tmp * t29 * t102 * t104) +
-				t10 * t27 * t103 * t104 * 10.0) +
-				r_fun_tmp * t27 * t102 * t104 * 10.0) -
-			g_fun_tmp * t47 * t103 * t104;
-	fun[1] = (((((((((((((((((((((((in3[12] * (t14 * t31 * 3.0 -
-												t16 * t31 * t110 * 15.0) +
-									in3[8] * t6) +
-									h_fun_tmp * t26) -
-									i_fun_tmp * t31) -
-								j_fun_tmp * t46) +
-								b_fun_tmp * t26 * t103) +
-								c_fun_tmp * t26 * t104) -
-								fun_tmp * t31 * t103) -
-							c_fun_tmp * t31 * t102) -
-							k_fun_tmp * t31 * t104 * 6.0) -
-							b_fun_tmp * t46 * t102) -
-							fun_tmp * t46 * t104) +
-						l_fun_tmp * t26 * (t117 - 1.0)) +
-						e_fun_tmp * t26 * t139) -
-						m_fun_tmp * t46 * (t117 - 1.0)) -
-						d_fun_tmp * t31 * t138) +
-					n_fun_tmp * t6) +
-					o_fun_tmp * (t23 + t7 * 6.0)) +
-					p_fun_tmp * (t8 + t19 * 6.0)) +
-					f_fun_tmp * t46 * q_fun_tmp) +
-				g_fun_tmp * t26 * t103 * t104) -
-				g_fun_tmp * t31 * t102 * t103) -
-				t10 * t31 * t103 * t104 * 10.0) -
-				r_fun_tmp * t31 * t102 * t104 * 10.0) -
-			g_fun_tmp * t46 * t102 * t104;
-	t5 = t126 - t128;
-	fun[2] = (((((((((((((((((((((((in3[12] * (t14 * t45 * 3.0 -
-												t16 * t45 * t110 * 15.0) -
-									in3[8] * t5) +
-									j_fun_tmp * t28) +
-									h_fun_tmp * t30) -
-								i_fun_tmp * t45) +
-								b_fun_tmp * t28 * t102) +
-								b_fun_tmp * t30 * t103) +
-								fun_tmp * t28 * t104) +
-							c_fun_tmp * t30 * t104) -
-							fun_tmp * t45 * t103) -
-							c_fun_tmp * t45 * t102) -
-							k_fun_tmp * t45 * t104 * 6.0) +
-						m_fun_tmp * t28 * (t117 - 1.0)) +
-						l_fun_tmp * t30 * (t117 - 1.0)) +
-						e_fun_tmp * t30 * t139) -
-						d_fun_tmp * t45 * t138) -
-					o_fun_tmp * (t126 - t128_tmp * 6.0)) +
-					p_fun_tmp * (t128 - t126_tmp * 6.0)) -
-					f_fun_tmp * t28 * q_fun_tmp) -
-					n_fun_tmp * t5) +
-				g_fun_tmp * t28 * t102 * t104) +
-				g_fun_tmp * t30 * t103 * t104) -
-				g_fun_tmp * t45 * t102 * t103) -
-				t10 * t45 * t103 * t104 * 10.0) -
-			r_fun_tmp * t45 * t102 * t104 * 10.0;
-	t23 = ((in4[2] * t31 - in4[1] * t45) - t25 * t31) + t24 * t45;
-	t5 = g_fun_tmp * t102;
-	t15 = t16 * t110;
-	t47 = b_fun_tmp * t102;
-	t126_tmp = fun_tmp * t104;
-	t131_tmp = fun_tmp * t103;
-	t131 = c_fun_tmp * t102;
-	t19 = k_fun_tmp * t104;
-	t18 = b_fun_tmp * t103;
-	t8 = c_fun_tmp * t104;
-	t17 = t5 * t104;
-	t7 = t5 * t103;
-	t9 = t10 * t103 * t104;
-	t6 = r_fun_tmp * t102 * t104;
-	t10 = g_fun_tmp * t103 * t104;
-	fun[3] = ((((((((((((((-in3[12] * (t14 * t23 * 3.0 - t15 * t23 * 15.0) -
-							in3[8] * t146) -
-							h_fun_tmp * t135_tmp) +
-						i_fun_tmp * t23) +
-						j_fun_tmp * t120) +
-						t47 * t120) +
-						t126_tmp * t120) +
-					m_fun_tmp * t120 * (t117 - 1.0)) -
-					n_fun_tmp * t146) -
-					p_fun_tmp * (t135 + t137_tmp * 6.0)) -
-					f_fun_tmp * t120 * q_fun_tmp) -
-				t18 * t135_tmp) -
-				t8 * t135_tmp) -
-				l_fun_tmp * (t117 - 1.0) * t135_tmp) -
-				e_fun_tmp * t139 * t135_tmp) +
-			(((((((((t131_tmp * t23 + t131 * t23) + t19 * t23 * 6.0) +
-					d_fun_tmp * t138 * t23) -
-					o_fun_tmp * (t137 + b_t135_tmp * 6.0)) -
-					t10 * t135_tmp) +
-				t7 * t23) +
-				t9 * t23 * 10.0) +
-				t6 * t23 * 10.0) +
-				t17 * t120);
-	t5 = t132 - t141;
+	t8 = in3[0] * in3[1] * 2.0;
+	t9 = in3[0] * in3[2] * 2.0;
+	t10 = in3[0] * in3[3] * 2.0;
+	t11 = in3[1] * in3[2] * 2.0;
+	t12 = in3[1] * in3[3] * 2.0;
+	t13 = in3[2] * in3[3] * 2.0;
+	t14 = in4[0] * in4[1] * 2.0;
+	t15 = in4[0] * in4[2] * 2.0;
+	t16 = in4[0] * in4[3] * 2.0;
+	t17 = in4[1] * in4[2] * 2.0;
+	t18 = in4[1] * in4[3] * 2.0;
+	t19 = in4[2] * in4[3] * 2.0;
+	t20 = 1.0 / vnorm;
+	t21 = t20 * t20;
+	t22 = pow(t20, 3.0);
+	t23 = in3[0] * in3[0] * 2.0;
+	t24 = in3[1] * in3[1] * 2.0;
+	t25 = in3[2] * in3[2] * 2.0;
+	t29 = in4[0] * in4[0] * 2.0;
+	t30 = in4[1] * in4[1] * 2.0;
+	t31 = in4[2] * in4[2] * 2.0;
+	t35 = t8 + t13;
+	t36 = t9 + t12;
+	t37 = t10 + t11;
+	t38 = t14 + t19;
+	t39 = t15 + t18;
+	t40 = t16 + t17;
+	t41 = t8 - t13;
+	t42 = t9 - t12;
+	t43 = t10 - t11;
+	t44 = t14 - t19;
+	t8 = t15 - t18;
+	t46 = t16 - t17;
+	t47 = (t23 + t24) - 1.0;
+	t48 = (t23 + t25) - 1.0;
+	t49 = (t24 + t25) - 1.0;
+	t13 = (t29 + t30) - 1.0;
+	t51 = (t29 + t31) - 1.0;
+	t52 = (t30 + t31) - 1.0;
+	t244 =
+		(in1[1] * (t39 * t41 + t37 * t52) + -in1[0] * (t39 * t49 - t42 * t52)) +
+		in1[2] * (t36 * t39 - t47 * t52);
+	t16 = (-in1[0] * (t35 * t46 - t42 * t51) + in1[1] * (t37 * t51 + t46 * t48)) +
+			in1[2] * (t43 * t46 - t47 * t51);
+	t240 = (in1[2] * (t36 * t40 + t43 * t8) + in1[1] * (t40 * t41 + t8 * t48)) -
+			in1[0] * (t35 * t8 + t40 * t49);
+	t246 = (in1[1] * (t37 * t8 + t41 * t13) + in1[2] * (t36 * t13 - t8 * t47)) +
+			in1[0] * (t42 * t8 - t49 * t13);
+	t249 = (in1[2] * ((t36 * t38 + t43 * t51) + t46 * t47) +
+			in1[1] * ((t38 * t41 - t37 * t46) + t48 * t51)) -
+			in1[0] * ((t42 * t46 + t35 * t51) + t38 * t49);
+	t250 = (in1[2] * ((t43 * t44 + t36 * t52) + t39 * t47) +
+			in1[1] * ((-(t37 * t39) + t41 * t52) + t44 * t48)) -
+			in1[0] * ((t35 * t44 + t39 * t42) + t49 * t52);
+	t253 = (in1[0] * ((-(t35 * t40) + t42 * t13) + t8 * t49) +
+			in1[1] * ((t37 * t13 + t40 * t48) - t41 * t8)) -
+			in1[2] * ((t36 * t8 - t40 * t43) + t47 * t13);
+	t30 = t21 * t244 * t250;
+	t31 = t30 * 2.0;
+	t15 = t21 * t16 * t249;
+	t18 = t15 * 2.0;
+	t254 = t253 * t253;
+	t8 = t21 * (t249 * t249);
+	t9 = t21 * (t250 * t250);
+	t262 = t21 * t254 * 5.0 - 1.0;
+	t269 = t8 - t9;
+	t270 = t8 - t9 * 3.0;
+	fun[0] = 0.0;
+	fun[1] = 0.0;
+	fun[2] = 0.0;
+	t19 = (in1[0] * (t40 * t42 + t35 * t13) - in1[2] * (t40 * t47 + t43 * t13)) +
+			in1[1] * (t37 * t40 - t48 * t13);
+	t13 =
+		(-(in1[0] * (t35 * t39 - t42 * t44)) + in1[1] * (t37 * t44 + t39 * t48)) +
+		in1[2] * (t39 * t43 - t44 * t47);
+	t24 = in2[15] * t20;
+	t40 = t21 * t250;
+	t12 = t40 * t13;
+	t10 = t12 * 2.0;
+	fun_tmp = in2[5] * t21;
+	b_fun_tmp = in2[7] * t21;
+	t25 = in2[9] * t20;
+	c_fun_tmp = in2[14] * t20;
+	t11 = t18 - t10;
+	fun_tmp_tmp = in2[10] * t22;
+	t14 = fun_tmp_tmp * t249;
+	d_fun_tmp = in2[3] * t20;
+	e_fun_tmp = in2[2] * t20;
+	f_fun_tmp = in2[1] * t20;
+	g_fun_tmp = in2[4] * t21;
+	h_fun_tmp = in2[6] * t21;
+	t29 = in2[13] * t20;
+	t23 = t9 - t8 * 3.0;
+	t17 = in2[11] * t20;
+	t39 = c_fun_tmp * t253;
+	i_fun_tmp = t24 * t250;
+	j_fun_tmp = t25 * t249;
+	k_fun_tmp = in2[11] * t22;
+	l_fun_tmp = in2[13] * t22;
+	m_fun_tmp = b_fun_tmp * t253;
+	n_fun_tmp = t29 * t262;
+	o_fun_tmp = t24 * t23;
+	p_fun_tmp = t14 * t253;
+	fun[3] = (((((((((((-in2[8] * t11 +
+						in2[12] * (t20 * t19 * 3.0 - t22 * t254 * t19 * 15.0)) -
+						d_fun_tmp * t13) -
+						e_fun_tmp * t19) +
+					f_fun_tmp * t16) -
+					o_fun_tmp * t13) -
+					g_fun_tmp * t16 * t250) -
+					fun_tmp * t16 * t253) +
+				t17 * t16 * t262) -
+				t25 * t16 * t270) -
+				i_fun_tmp * (t10 - t15 * 6.0)) +
+				((((((((-in2[4] * t21 * t249 * t13 + m_fun_tmp * t13) -
+					n_fun_tmp * t13) -
+					fun_tmp * t249 * t19) +
+					b_fun_tmp * t250 * t19) +
+					h_fun_tmp * t253 * t19 * 6.0) +
+				c_fun_tmp * t269 * t19) -
+				j_fun_tmp * (t18 - t12 * 6.0)) +
+				t39 * t11)) +
+			((((p_fun_tmp * t13 + t14 * t250 * t19) +
+				k_fun_tmp * t249 * t253 * t19 * 10.0) -
+				l_fun_tmp * t250 * t253 * t19 * 10.0) +
+				fun_tmp_tmp * t16 * t250 * t253);
+	t12 = (in1[1] * (t37 * t38 + t41 * t46) + in1[2] * (t36 * t46 - t38 * t47)) +
+			in1[0] * (t38 * t42 - t46 * t49);
+	t10 = t21 * t249;
+	t8 = t10 * t12;
+	t13 = t8 * 2.0;
+	t9 = t31 - t13;
+	t18 = g_fun_tmp * t250;
+	t16 = fun_tmp * t253;
+	t19 = t17 * t262;
+	t15 = fun_tmp_tmp * t250 * t253;
 	fun[4] =
-		(((((((((((((((((((((((-in3[12] * (t14 * t118 * 3.0 - t15 * t118 * 15.0) +
-								in3[8] * t5) -
-								j_fun_tmp * t108) +
-							i_fun_tmp * t118) -
-							h_fun_tmp * t123) -
-							t47 * t108) -
-							t126_tmp * t108) +
-						t131_tmp * t118) +
-						t131 * t118) +
-						t19 * t118 * 6.0) -
-						t18 * t123) -
-					t8 * t123) -
-					m_fun_tmp * t108 * (t117 - 1.0)) -
-					l_fun_tmp * t123 * (t117 - 1.0)) +
-					d_fun_tmp * t118 * t138) -
-				e_fun_tmp * t123 * t139) +
-				o_fun_tmp * (t132 - t141_tmp * 6.0)) -
-				p_fun_tmp * (t141 - t132_tmp * 6.0)) +
-				f_fun_tmp * t108 * q_fun_tmp) +
-			n_fun_tmp * t5) -
-			t17 * t108) +
-			t7 * t118) +
-			t9 * t118 * 10.0) +
-		t6 * t118 * 10.0) -
-		t10 * t123;
-	fun[5] = (((((((((((((((((((((((in3[12] * (t14 * t107 * 3.0 -
-												t16 * t107 * t110 * 15.0) +
-									in3[8] * t148) -
-									i_fun_tmp * t107) -
-									j_fun_tmp * t121) +
-								h_fun_tmp * t119) -
-								t131_tmp * t107) -
-								t131 * t107) -
-								t19 * t107 * 6.0) +
-							t18 * t119) -
-							t47 * t121) -
-							t126_tmp * t121) +
-							t8 * t119) -
-						m_fun_tmp * t121 * (t117 - 1.0)) +
-						l_fun_tmp * t119 * (t117 - 1.0)) -
-						d_fun_tmp * t107 * t138) +
-						n_fun_tmp * t148) +
-					e_fun_tmp * t119 * t139) +
-					o_fun_tmp * (t140 + t136_tmp * 6.0)) +
-					p_fun_tmp * (t136 + t140_tmp * 6.0)) +
-					f_fun_tmp * t121 * q_fun_tmp) -
-				t7 * t107) -
-				t9 * t107 * 10.0) -
-				t6 * t107 * 10.0) +
-				t10 * t119) -
-			t17 * t121;
+		((((((((((((((-in2[12] * (t20 * t246 * 3.0 - t22 * t246 * t254 * 15.0) +
+						in2[8] * t9) -
+					d_fun_tmp * t244) +
+					e_fun_tmp * t246) +
+					f_fun_tmp * t12) -
+					g_fun_tmp * t244 * t249) +
+				fun_tmp * t246 * t249) -
+				b_fun_tmp * t246 * t250) +
+				b_fun_tmp * t244 * t253) -
+				h_fun_tmp * t246 * t253 * 6.0) -
+			t29 * t244 * t262) -
+			c_fun_tmp * t246 * t269) -
+			t24 * t244 * t23) -
+			t18 * t12) -
+		t16 * t12) +
+		(((((((((t19 * t12 - t25 * t270 * t12) - t39 * t9) -
+				i_fun_tmp * (t31 - t8 * 6.0)) -
+				j_fun_tmp * (t13 - t30 * 6.0)) -
+			fun_tmp_tmp * t246 * t249 * t250) +
+			fun_tmp_tmp * t244 * t249 * t253) -
+			k_fun_tmp * t246 * t249 * t253 * 10.0) +
+			l_fun_tmp * t246 * t250 * t253 * 10.0) +
+		t15 * t12);
+	t14 = (-in1[0] * (t35 * t38 - t49 * t51) + in1[2] * (t38 * t43 - t36 * t51)) +
+			in1[1] * (t38 * t48 - t41 * t51);
+	t11 = (in1[0] * (t35 * t52 - t44 * t49) + in1[2] * (t36 * t44 - t43 * t52)) +
+			in1[1] * (t41 * t44 - t48 * t52);
+	t12 = t10 * t14;
+	t10 = t12 * 2.0;
+	t8 = t40 * t11;
+	t13 = t8 * 2.0;
+	t9 = t10 + t13;
+	fun[5] =
+		((((((((((-in2[12] * (t20 * t240 * 3.0 - t22 * t240 * t254 * 15.0) -
+					in2[8] * t9) +
+				e_fun_tmp * t240) +
+				f_fun_tmp * t14) +
+				d_fun_tmp * t11) +
+				fun_tmp * t240 * t249) -
+			b_fun_tmp * t240 * t250) -
+			h_fun_tmp * t240 * t253 * 6.0) -
+			c_fun_tmp * t240 * t269) -
+			j_fun_tmp * (t10 + t8 * 6.0)) +
+		(((((t39 * t9 + i_fun_tmp * (t12 * 6.0 + t13)) - t18 * t14) -
+			t16 * t14) +
+			g_fun_tmp * t249 * t11) +
+			t19 * t14)) +
+		((((((((-in2[9] * t20 * t270 * t14 - m_fun_tmp * t11) + n_fun_tmp * t11) +
+				o_fun_tmp * t11) -
+			fun_tmp_tmp * t240 * t249 * t250) -
+			k_fun_tmp * t240 * t249 * t253 * 10.0) +
+			l_fun_tmp * t240 * t250 * t253 * 10.0) +
+			t15 * t14) -
+		p_fun_tmp * t11);
 }
+
+#endif
 
 }
 
-double rcs_sph_gradient(
+static constexpr unsigned G_SPH_LEVEL  = 3;
+static constexpr unsigned G_SPH_NCOEFS = SPH_NUM_COEFS<G_SPH_LEVEL>;
+
+template <typename Scalar>
+struct RcsIn {
+
+#ifdef WANT_POS
+#ifndef WANT_PENC
+	Vec<2,              Scalar> position_xy{};
+#else
+	Vec<G_SPH_NCOEFS/2, Scalar> position_penc_x{};
+	Vec<G_SPH_NCOEFS/2, Scalar> position_penc_y{};
+#endif
+#endif
+
+#ifdef WANT_INC
+#ifndef WANT_SPH
+	Vec<2,              Scalar> incidence_xy{};
+#else
+	Vec<G_SPH_NCOEFS,   Scalar> incidence_sph{};
+#endif
+#endif
+
+	void set(RadarPoint const& p, PosedLocalPoint const& plp, GaussianModel const& gm, size_t gidx)
+	{
+#ifdef WANT_POS
+			Vec<3> gpos = gm.map2g(gidx, p.getVector3fMap().cast<double>());
+			gpos = (gpos.array().tanh()*0.5 + 0.5).matrix();
+
+#if !defined(WANT_PENC)
+			position_xy = gpos.segment<2>(0).cast<Scalar>();
+#else
+			position_penc_x = make_penc<G_SPH_NCOEFS/4,double>(gpos(0)).cast<Scalar>();
+			position_penc_y = make_penc<G_SPH_NCOEFS/4,double>(gpos(1)).cast<Scalar>();
+#endif
+#endif
+
+#ifdef WANT_INC
+#ifndef WANT_MAP_INCIDENCE
+			Vec<3> incidence = plp.getVector3fMap().cast<double>();
+#else
+			Vec<3> incidence = (plp.local_rot()*plp.getVector3fMap()).cast<double>();
+#endif
+			incidence.normalize();
+
+#if !defined(WANT_SPH)
+			incidence_xy = incidence.segment<2>(0).cast<Scalar>();
+#else
+			incidence_sph = make_sph<G_SPH_LEVEL,double>(incidence).cast<Scalar>();
+#endif
+#endif
+	}
+
+	static constexpr unsigned numCoefs() {
+		return sizeof(RcsIn)/sizeof(Scalar);
+	}
+
+	using VectorType = Eigen::Vector<Scalar, Eigen::Dynamic>;
+
+	Eigen::Map<VectorType> map() {
+		return Eigen::Map<VectorType>((Scalar*)this, numCoefs());
+	}
+
+};
+
+using RcsInf = RcsIn<float>;
+using RcsInd = RcsIn<double>;
+
+double GaussianModel::rcs_gradient(
 	Vec<3> const& radar_point,
 	Vec<3> const& g_center,
-	Vec<16> const& g_rcs,
+	RcsCoefRef g_rcscoefs,
 	Vec<3> const& r_pos,
 	Quat const& r_rot,
+	Quat const& r_auxrot,
 	Vec<6>& out_grad
 )
 {
-	Vec<3> v = radar_point - r_rot.conjugate()*(g_center - r_pos);
-	double vnorm = v.norm();
-	if (v.x() > 0.0) {
-		vnorm = -vnorm;
-	}
+	RcsInd rcscoefs;
+	rcscoefs.map() = g_rcscoefs.cast<double>();
 
-	double rcs = make_sph<GaussianModel::G_SPH_LEVEL,double>(v/vnorm).dot(g_rcs);
-	matlab_rcsSphGradient(radar_point.data(), g_center.data(), g_rcs.data(), r_pos.data(), r_rot.coeffs().data(), vnorm, out_grad.data());
+	double rcs = 0.0;
+
+#if defined(WANT_INC) && defined(WANT_MAP_INCIDENCE)
+	Vec<3> incidence = r_rot*radar_point;
+	double incidencenorm = incidence.norm();
+
+#if defined(WANT_SPH)
+	rcs += make_sph<G_SPH_LEVEL,double>(incidence/incidencenorm).dot(rcscoefs.incidence_sph);
+	matlab_rcsSphGradient(radar_point.data(), rcscoefs.incidence_sph.data(), r_rot.coeffs().data(), r_auxrot.coeffs().data(), incidencenorm, out_grad.data());
+#endif
+#endif
+
+#if defined(WANT_ACTIVATION)
+	// Activation
+	out_grad *= cos(rcs);
+	rcs = sin(rcs);
+#endif
+
 	return rcs;
 }
 
@@ -383,7 +406,7 @@ void GaussianModel::fit_rcs(
 	static constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 	rcs_scales.resize(Eigen::NoChange, numg);
 	rcs_scales.fill(nan);
-	rcs_coefs.resize(Eigen::NoChange, numg);
+	rcs_coefs.resize(RcsInf::numCoefs(), numg);
 	rcs_coefs.fill(nan);
 
 	struct Study {
@@ -398,13 +421,26 @@ void GaussianModel::fit_rcs(
 		studies[gidx].children.push_back(i);
 	}
 
+	size_t okgaussians = 0;
+	size_t okpoints = 0;
+
+	unsigned mindegree = 2;
+	unsigned minpoints = mindegree*mindegree;
+
+	double mrmse = 0.0;
+
+#if defined(WANT_RANDOM_POS) || defined(WANT_RANDOM_INC)
+	std::mt19937 mt{3135134162};
+	std::normal_distribution<float> nd;
+#endif
+
 	for (size_t gidx = 0; gidx < numg; gidx ++) {
 		Study& study = studies[gidx];
-		if (study.children.size() < p.min_ppg) {
+		if (study.children.size() < minpoints) {
 			continue;
 		}
 
-		printf("Gaussian %zu: %zu points\n", gidx, study.children.size());
+		//if (gidx==mg) printf("## Gaussian %zu: %zu points ##\n", gidx, study.children.size());
 
 		std::vector<int8_t> rcses(study.children.size());
 		for (size_t j = 0; j < rcses.size(); j ++) {
@@ -418,8 +454,11 @@ void GaussianModel::fit_rcs(
 		int min = median - rcses[0];
 		int max = rcses[rcses.size()-1] - median;
 		int range = std::min(min, max);
+		if (!range) {
+			range = 1;
+		}
 
-		std::vector<Vec<G_SPH_NCOEFS,float>> shmtx;
+		std::vector<RcsInf> rcsmtx;
 		std::vector<float> rcstgt;
 
 		for (uint32_t idx : study.children) {
@@ -428,23 +467,55 @@ void GaussianModel::fit_rcs(
 				continue;
 			}
 
-			Vecf<3> invec = incicl[idx].getVector3fMap() - incicl[idx].getLocalPose().inverse()*centers.col(gidx).cast<float>();
 			//float rcs = std::pow(10.0, (float)(rcslog - median) / range);
 			float rcs = (float)(rcslog - median) / range;
+#if defined(WANT_ACTIVATION)
+			rcs = std::asin(rcs);
+#endif
 
-			shmtx.emplace_back(make_sph<G_SPH_LEVEL,float>(invec));
+			RcsInf in;
+			in.set(cl[idx], incicl[idx], *this, gidx);
+
+#if defined(WANT_POS) && defined(WANT_RANDOM_POS)
+#if !defined(WANT_PENC)
+			in.position_xy(0) = nd(mt);
+			in.position_xy(1) = nd(mt);
+#else
+			for (unsigned i = 0; i < G_SPH_NCOEFS/2; i ++) {
+				in.position_penc_x(i) = nd(mt);
+				in.position_penc_y(i) = nd(mt);
+			}
+#endif
+#endif
+
+#if defined(WANT_INC) && defined(WANT_RANDOM_INC)
+#if !defined(WANT_SPH)
+			in.incidence_xy(0) = nd(mt);
+			in.incidence_xy(1) = nd(mt);
+#else
+			for (unsigned i = 0; i < G_SPH_NCOEFS; i ++) {
+				in.incidence_sph(i) = nd(mt);
+			}
+#endif
+#endif
+
+			rcsmtx.emplace_back(std::move(in));
 			rcstgt.emplace_back(rcs);
 		}
 
-		printf("  Ignored %zu points\n", rcses.size() - rcstgt.size());
+		//printf("  Ignored %zu / %zu points\n", rcses.size() - rcstgt.size(), rcses.size());
 
-		if (rcstgt.size() < p.min_ppg) {
-			printf("  Noping out of this Gaussian\n");
+		if (rcstgt.size() < minpoints) {
+			//printf("    Noping out of this Gaussian\n");
 			continue;
 		}
 
-		auto eig_shmtx = Eigen::Map<Eigen::MatrixXf>(shmtx.data()->data(), G_SPH_NCOEFS, shmtx.size()).transpose();
+		auto eig_shmtx = Eigen::Map<Eigen::MatrixXf>((float*)rcsmtx.data(), RcsInf::numCoefs(), rcsmtx.size()).transpose();
 		auto eig_rcstgt = Eigen::Map<Eigen::VectorXf>(rcstgt.data(), rcstgt.size());
+
+		Vec<RcsInf::numCoefs(),float> gen_coefs = Vec<RcsInf::numCoefs(),float>::Zero();
+
+		//if (gidx==mg) std::cout << eig_shmtx << std::endl;
 
 		auto solver = eig_shmtx.jacobiSvd(Eigen::ComputeThinU | Eigen::ComputeThinV);
 		if (solver.info() != Eigen::Success) {
@@ -452,19 +523,96 @@ void GaussianModel::fit_rcs(
 			continue;
 		}
 
-		Vec<G_SPH_NCOEFS,float> gen_coefs = solver.solve(eig_rcstgt);
-		//std::cout << "   coefs=[" << gen_coefs.transpose() << "]" << std::endl;
+		gen_coefs.segment(0, eig_shmtx.cols()) = solver.solve(eig_rcstgt);
 
-		Eigen::VectorXf rcs_error = eig_shmtx*gen_coefs - eig_rcstgt;
-		double rcs_rmse = std::sqrt(rcs_error.array().square().mean());
-		printf("   RCS RMSE = %f\n", rcs_rmse);
-		//std::cout << "   [" << rcs_error.transpose() << "]" << std::endl;
+		//if (gidx==mg) std::cout << "   coefs=[" << gen_coefs.transpose() << "]" << std::endl;
+		//if (gidx==mg) std::cout << "   trgts=[" << eig_rcstgt.transpose() << "]" << std::endl;
+
+		Eigen::VectorXf rcs_error = (eig_shmtx*gen_coefs).array().sin().matrix() - eig_rcstgt.array().sin().matrix();
+
+		//if (gidx==mg) std::cout << "   [" << rcs_error.transpose() << "]" << std::endl;
 
 		rcs_scales(0,gidx) = median;
 		rcs_scales(1,gidx) = range;
 		rcs_coefs.col(gidx) = gen_coefs;
+
+		okgaussians++;
+		okpoints += rcs_error.size();
+		mrmse += rcs_error.array().square().sum();
 	}
 
+	mrmse = okpoints ? std::sqrt(mrmse/okpoints) : -1;
+
+	printf("  RCS FIT    NumG = %zu out of %zu\n", okgaussians, numg);
+	printf("             NumP = %zu out of %zu\n", okpoints, cl.size());
+	printf("  RCS RMSE = %f\n", mrmse);
+
+}
+
+double GaussianModel::test_rcs(
+	RadarCloud const& cl,
+	IncidenceCloud const& incicl,
+	const char* name
+)
+{
+	auto gm_match = matchup(cl);
+
+	uint32_t total_pt = 0;
+	double total_rmse = 0.0;
+
+	uint32_t rejected_due_to_bad_gaussian = 0;
+	uint32_t rejected_due_to_no_rcs = 0;
+	uint32_t rejected_due_to_outlier = 0;
+
+	for (uint32_t i = 0; i < gm_match.size(); i ++) {
+		int32_t gidx = gm_match[i];
+		if (gidx < 0) {
+			rejected_due_to_bad_gaussian++;
+			continue;
+		}
+
+		Vecf<2> rcs_scale = rcs_scales.col(gidx);
+		if (std::isnan(rcs_scale(0))) {
+			rejected_due_to_no_rcs++;
+			continue;
+		}
+
+		float rcs_real = (cl[i].power - rcs_scale(0)) / rcs_scale(1);
+		if (rcs_real < -1.0f || rcs_real > 1.0f) {
+			rejected_due_to_outlier++;
+			continue;
+		}
+
+		RcsInf in;
+		in.set(cl[i], incicl[i], *this, gidx);
+
+		float rcs_pred = rcs_coefs.col(gidx).dot(in.map());
+#if defined(WANT_ACTIVATION)
+		rcs_pred = std::sin(rcs_pred);
+#endif
+		double err = rcs_pred - rcs_real;
+
+		//printf("  pt[%u] real=%f pred=%f err=%f\n", i, rcs_real, rcs_pred, std::abs(err));
+
+		total_pt ++;
+		total_rmse += err*err;
+	}
+
+	if (!total_pt) {
+		fprintf(stderr, "RCS test: Error: no points\n");
+		return -1.0;
+	}
+
+	total_rmse = std::sqrt(total_rmse/total_pt);
+
+	fprintf(stderr, "RCS %s: RMSE = %f (%u / %zu points)\n", name, total_rmse, total_pt, cl.size());
+	fprintf(stderr, "  Rejected mix: %u / %u / %u\n",
+		rejected_due_to_bad_gaussian,
+		rejected_due_to_no_rcs,
+		rejected_due_to_outlier
+	);
+
+	return total_rmse;
 }
 
 }

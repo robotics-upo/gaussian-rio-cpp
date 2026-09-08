@@ -44,13 +44,4 @@ namespace upo_gaussians {
 		return ret;
 	}
 
-	double rcs_sph_gradient(
-		Vec<3> const& radar_point,
-		Vec<3> const& g_center,
-		Vec<16> const& g_rcs,
-		Vec<3> const& r_pos,
-		Quat const& r_rot,
-		Vec<6>& out_grad
-	);
-
 }

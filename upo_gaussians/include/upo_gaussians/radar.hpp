@@ -16,20 +16,26 @@ namespace upo_gaussians {
 		constexpr RadarPoint(RadarPoint&) = default;
 	};
 
+	using QuatfMap = Eigen::Map<Quatf, Eigen::Aligned>;
+	using QuatfMapConst = const Eigen::Map<const Quatf, Eigen::Aligned>;
+
 	struct EIGEN_ALIGN16 PosedLocalPoint {
 		PCL_ADD_POINT4D;
 		pcl::PointXYZ local_pos;
-		Quatf local_rot;
+		float local_rot_raw[4];
 		EIGEN_MAKE_ALIGNED_OPERATOR_NEW;
 
 		PosedLocalPoint(float x = 0.0f, float y = 0.0f, float z = 0.0f) :
-			data{x,y,z,1.0f}, local_pos{}, local_rot{Quatf::Identity()} { }
+			data{x,y,z,1.0f}, local_pos{}, local_rot_raw{0.0,0.0,0.0,1.0} { }
 		PosedLocalPoint(PosedLocalPoint const&) = default;
 		PosedLocalPoint(PosedLocalPoint&) = default;
 
+		inline QuatfMap local_rot() { return QuatfMap (local_rot_raw); }
+		inline QuatfMapConst local_rot() const { return QuatfMapConst (local_rot_raw); }
+
 		Eigen::Isometry3f getLocalPose() const {
 			Eigen::Isometry3f ret = Eigen::Isometry3f::Identity();
-			ret.matrix().block(0,0,3,3) = local_rot.toRotationMatrix();
+			ret.matrix().block(0,0,3,3) = local_rot().toRotationMatrix();
 			ret.matrix().block(0,3,3,1) = local_pos.getArray3fMap();
 			return ret;
 		}
@@ -97,4 +103,18 @@ namespace upo_gaussians {
 		(float, z,       z) \
 		(float, power,   _power) \
 		(float, doppler, _doppler) \
+	)
+
+#define UPO_GAUSSIANS_REGISTER_POSED_LOCAL_POINT_STRUCT \
+	POINT_CLOUD_REGISTER_POINT_STRUCT(upo_gaussians::PosedLocalPoint, \
+		(float, x,                x) \
+		(float, y,                y) \
+		(float, z,                z) \
+		(float, local_pos.x,      tx) \
+		(float, local_pos.y,      ty) \
+		(float, local_pos.z,      tz) \
+		(float, local_rot_raw[0], qx) \
+		(float, local_rot_raw[1], qy) \
+		(float, local_rot_raw[2], qz) \
+		(float, local_rot_raw[3], qw) \
 	)

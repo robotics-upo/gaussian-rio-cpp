@@ -1,7 +1,6 @@
 #pragma once
 #include "types.hpp"
 #include "radar.hpp"
-#include "sph.hpp"
 
 namespace upo_gaussians {
 
@@ -55,15 +54,12 @@ namespace upo_gaussians {
 		using RcsMatchParams = detail::GaussianRcsMatchParams;
 		using MatchResults = detail::GaussianMatchResults;
 
-		static constexpr unsigned G_SPH_LEVEL  = 3;
-		static constexpr unsigned G_SPH_NCOEFS = SPH_NUM_COEFS<G_SPH_LEVEL>;
-
 		VecArray<3> centers;
 		VecArray<3> log_scales;
 		QuatArray   quats;
 
-		VecArray<2,           float> rcs_scales;
-		VecArray<G_SPH_NCOEFS,float> rcs_coefs;
+		VecArray<2,             float> rcs_scales;
+		VecArray<Eigen::Dynamic,float> rcs_coefs;
 
 		Eigen::Index size() const {
 			return centers.cols();
@@ -89,8 +85,8 @@ namespace upo_gaussians {
 			}
 		}
 
-		Vec<3> incident(size_t gidx, Vec<3> const& v) {
-			return (-log_scales.col(gidx)).array().exp()*(quats(gidx).conjugate()*(v - centers.col(gidx))).array();
+		Vec<3> map2g(size_t gidx, Vec<3> const& p) const {
+			return (-log_scales.col(gidx)).array().exp()*(quats(gidx).conjugate()*(p - centers.col(gidx))).array();
 		}
 
 		void fit(AnyCloudIn cl, FitParams const& p);
@@ -100,6 +96,7 @@ namespace upo_gaussians {
 		std::vector<int32_t> matchup(AnyCloudIn cl, float max_mahal);
 
 		void fit_rcs(RadarCloud const& cl, IncidenceCloud const& incicl, RcsParams const& p = RcsParams{});
+		double test_rcs(RadarCloud const& cl, IncidenceCloud const& incicl, const char* name = "test");
 
 		void save(const char* fname) const;
 		bool load(const char* fname);
@@ -156,6 +153,22 @@ namespace upo_gaussians {
 			return match(out, cl.getMatrixXfMap(), init_pose, init_particles, p,
 				offsetof(RadarPoint,power)/sizeof(float), &rcsp);
 		}
+
+		using RcsCoefRef = Eigen::Map<Eigen::VectorXf const>;
+
+		RcsCoefRef rcs_coefs_for(Eigen::Index gidx) const {
+			return RcsCoefRef(rcs_coefs.col(gidx).data(), rcs_coefs.rows());
+		}
+
+		static double rcs_gradient(
+			Vec<3> const& radar_point,
+			Vec<3> const& g_center,
+			RcsCoefRef g_rcscoefs,
+			Vec<3> const& r_pos,
+			Quat const& r_rot,
+			Quat const& r_auxrot,
+			Vec<6>& out_grad
+		);
 	};
 
 }

@@ -88,6 +88,8 @@ void IcgContext::iteration(float mahal_thresh, double min_change_rot, double min
 {
 	double max_sqmahal = double(mahal_thresh)*mahal_thresh;
 
+	Quat auxrot = Quat{m_initPose.rotation()};
+
 	for (size_t i = 0; i < m_numParticles; i ++) {
 		if (is_converged(i)) {
 			continue;
@@ -143,14 +145,19 @@ void IcgContext::iteration(float mahal_thresh, double min_change_rot, double min
 					continue;
 				}
 
-				Vec<6> rcs_grad;
-				double pred_rcs = rcs_sph_gradient(radar_point, g_center, m_gm.rcs_coefs.col(gid).cast<double>(), T_tran, T_rot, rcs_grad);
 				//double real_rcs = std::pow(10.0, (m_pointRcs(j) - rcs_scale)/10.0);
 				double real_rcs = (m_pointRcs(j) - rcs_scale(0)) / rcs_scale(1);
+				if (real_rcs < -1.0 || real_rcs > 1.0) {
+					continue;
+				}
 
-#define WANT_ROBUST_RCS
-#ifdef WANT_ROBUST_RCS
+				Vec<6> rcs_grad;
+				double pred_rcs = GaussianModel::rcs_gradient(radar_point, g_center, m_gm.rcs_coefs_for(gid), T_tran, T_rot, auxrot, rcs_grad);
+
 				double rcs_residual = pred_rcs - real_rcs;
+
+//#define WANT_ROBUST_RCS
+#ifdef WANT_ROBUST_RCS
 				double rcs_cost = rcs_residual*rcs_residual;
 
 				auto rho = detail::cauchy_loss(rcs_cost, 1.0);
@@ -160,10 +167,6 @@ void IcgContext::iteration(float mahal_thresh, double min_change_rot, double min
 				detail::Corrector cor{rcs_cost, rho};
 				cor.correct_gradient(rcs_grad, rcs_residual);
 				cor.correct_residual(rcs_residual);
-
-#else
-				double rcs_residual = pred_rcs - real_rcs;
-
 #endif
 
 				//std::cout << "    SMRCS grad=" << rcs_grad.transpose() << std::endl;

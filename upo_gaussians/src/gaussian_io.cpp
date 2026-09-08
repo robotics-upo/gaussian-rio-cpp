@@ -5,12 +5,11 @@ namespace upo_gaussians {
 namespace {
 
 	static constexpr uint32_t GAUSSIAN_MAGIC = 0xfafafafa;
-	static constexpr uint32_t GFLAG_HAS_SPH  = 1U<<0;
 
 	struct GaussianFileHdr {
 		uint32_t magic;
 		uint32_t num_gaussians;
-		uint32_t flags;
+		uint32_t num_rcs_coefs;
 	};
 
 }
@@ -28,7 +27,7 @@ void GaussianModel::save(const char* fname) const
 		GaussianFileHdr hdr = {
 			.magic         = GAUSSIAN_MAGIC,
 			.num_gaussians = (uint32_t)size(),
-			.flags         = (has_rcs() ? GFLAG_HAS_SPH : 0),
+			.num_rcs_coefs = uint32_t(has_rcs() ? rcs_coefs.rows() : 0),
 		};
 
 		fwrite(&hdr, sizeof(hdr), 1, f);
@@ -69,16 +68,16 @@ bool GaussianModel::load(const char* fname)
 	log_scales.resize(Eigen::NoChange, hdr.num_gaussians);
 	quats.resize(hdr.num_gaussians);
 
-	if (hdr.flags & GFLAG_HAS_SPH) {
+	if (hdr.num_rcs_coefs) {
 		rcs_scales.resize(Eigen::NoChange, hdr.num_gaussians);
-		rcs_coefs.resize(Eigen::NoChange, hdr.num_gaussians);
+		rcs_coefs.resize(hdr.num_rcs_coefs, hdr.num_gaussians);
 	}
 
 	chk_read(centers.data(), sizeof(*centers.data()), centers.size());
 	chk_read(log_scales.data(), sizeof(*log_scales.data()), log_scales.size());
 	chk_read(quats.data(), sizeof(*quats.data()), quats.size());
 
-	if (hdr.flags & GFLAG_HAS_SPH) {
+	if (hdr.num_rcs_coefs) {
 		chk_read(rcs_scales.data(), sizeof(*rcs_scales.data()), rcs_scales.size());
 		chk_read(rcs_coefs.data(), sizeof(*rcs_coefs.data()), rcs_coefs.size());
 	}
