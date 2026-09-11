@@ -375,14 +375,20 @@ double GaussianModel::rcs_gradient(
 
 	double rcs = 0.0;
 
-#if defined(WANT_INC) && defined(WANT_MAP_INCIDENCE)
-	Vec<3> incidence = r_rot*radar_point;
+#if defined(WANT_INC)
+# if defined(WANT_MAP_INCIDENCE)
+	Vec<3> incidence = r_auxrot*r_rot*radar_point;
+# else
+	Vec<3> incidence = radar_point;
+# endif
 	double incidencenorm = incidence.norm();
 
-#if defined(WANT_SPH)
+# if defined(WANT_SPH)
 	rcs += make_sph<G_SPH_LEVEL,double>(incidence/incidencenorm).dot(rcscoefs.incidence_sph);
+#  if defined(WANT_MAP_INCIDENCE)
 	matlab_rcsSphGradient(radar_point.data(), rcscoefs.incidence_sph.data(), r_rot.coeffs().data(), r_auxrot.coeffs().data(), incidencenorm, out_grad.data());
-#endif
+#  endif
+# endif
 #endif
 
 #if defined(WANT_ACTIVATION)
